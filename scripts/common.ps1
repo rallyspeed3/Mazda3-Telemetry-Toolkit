@@ -2,8 +2,9 @@
 # You don't run this one directly.
 
 function Resolve-BoardPort {
-    # Works for either board: Arduino Uno shows up as "Arduino" or
-    # "CH340"; the ESP32-S3's native USB shows up as "USB Serial Device".
+    # Works for any supported board: Arduino Uno shows up as "Arduino" or
+    # "CH340"; the ESP32-S3's native USB as "USB Serial Device"; the LILYGO
+    # T-CAN485 as "USB-Enhanced-SERIAL CH9102".
     Write-Host "Looking for your board..." -ForegroundColor Cyan
 
     $candidates = @(Get-CimInstance Win32_PnPEntity -ErrorAction SilentlyContinue |
@@ -11,6 +12,7 @@ function Resolve-BoardPort {
             $_.Name -match 'COM\d+' -and (
                 $_.Name -match 'Arduino' -or
                 $_.Name -match 'CH340' -or
+                $_.Name -match 'CH910' -or
                 $_.Name -match 'USB-SERIAL' -or
                 $_.Name -match 'USB Serial' -or
                 $_.Name -match 'ESP32'

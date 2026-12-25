@@ -235,6 +235,19 @@ python hud_overlay/render_overlay.py --csv my_drive.csv \
 The GUI's **Render video** tab has an "Include GPS map clip" checkbox
 that does the same thing without editing the config file.
 
+## Every parameter in one video
+
+`hud_overlay/render_all.py` draws the gauge cluster, GPS map, wheel speeds,
+GPS speed, heading, altitude, satellites, HDOP, position and local time into a
+single 1080p `.mp4`. It works with logs from any of the loggers; columns a log
+doesn't have show as `--`. The extra GPS columns (heading, altitude,
+satellites, HDOP, UTC) are written by the LILYGO T-CAN485 logger
+(`firmware/esp32_tcan485_logger`, see "Option C" in `docs/HARDWARE_SETUP.md`).
+
+```bash
+python hud_overlay/render_all.py --csv my_drive.csv --out my_drive_all.mp4 --tz-offset -6
+```
+
 ## Lap analysis export (VBO)
 
 `tools/csv_to_vbo.py` converts a GPS-logged CSV into a RaceLogic `.vbo`
