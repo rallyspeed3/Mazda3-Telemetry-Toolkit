@@ -10,11 +10,12 @@ already have lying around, or whichever fits what you want to build:
 | WiFi / standalone logging | No -- needs a laptop tethered the whole time | Yes -- `esp32_web_logger.ino` logs to its own flash and serves a web UI | Yes -- `esp32_tcan485_logger.ino` logs to a microSD card, serves a web UI, and records from a physical switch |
 | Good first choice if... | you already have an Uno, or want the simplest possible setup | you want to eventually run this standalone in the car | you want a switch-triggered logger (e.g. synced with a GoPro) and removable SD storage |
 
-Every tool in this repo has a firmware sketch for both boards -- see the
-table in the main [README](../README.md). Jump to whichever option
-below matches your hardware; the **Software setup**, **Finding your
-serial port**, and most of **Troubleshooting** at the bottom apply to
-both.
+The live-streaming and CAN exploration tools have firmware for the
+Arduino Uno and the ESP32-S3 -- see the table in the main
+[README](../README.md). The T-CAN485 has the standalone logger only.
+Jump to whichever option below matches your hardware; the **Software
+setup**, **Finding your serial port**, and most of **Troubleshooting**
+at the bottom apply to all of them.
 
 ## Option A: Arduino Uno + MCP2515
 
@@ -165,6 +166,9 @@ step-down (a hardwired USB car charger kit, or a fuse tap + buck
 module), into either the DC terminal or the USB-C port. Use a fused,
 ignition-switched circuit so it doesn't drain the battery.
 
+If you power it over USB-C, use a **USB-A charger with an A-to-C
+cable**. The board may not turn on at all from a C-to-C cable.
+
 ### Wiring
 
 | From | T-CAN485 |
@@ -222,7 +226,9 @@ boot.
 ## Optional: GPS module (ESP32 only)
 
 Adds `gps_lat`/`gps_lon`/`gps_speed`/`gps_valid` columns to
-`esp32_web_logger`'s recordings, which unlock the renderer's GPS track
+`esp32_web_logger`'s and `esp32_tcan485_logger`'s recordings (the
+T-CAN485 also logs `gps_heading`, `gps_alt_ft`, `gps_sats`, `gps_hdop`
+and `utc`), which unlock the renderer's GPS track
 map and the `tools/csv_to_vbo.py` lap-analysis export. No Arduino Uno
 equivalent -- the Uno has no spare UART for it.
 
@@ -271,7 +277,11 @@ it's input-only.
 
 ### Confirming it works
 
-Flash `firmware/esp32_gps_test/esp32_gps_test.ino` and open a serial
+**T-CAN485:** there's no separate test sketch. Open a serial monitor at
+115200 baud on the logger itself; every 10 seconds it reports no data,
+data but no fix, or the current fix.
+
+**ESP32-S3:** flash `firmware/esp32_gps_test/esp32_gps_test.ino` and open a serial
 monitor at 115200 baud -- it relays the GPS's raw NMEA sentences
 straight through, so you can confirm wiring and baud rate before
 building anything on top of it. A first fix can take a minute or two
@@ -281,7 +291,7 @@ TX/RX aren't swapped.
 Once confirmed, flash `esp32_web_logger.ino` as usual (see Option B
 above) -- it picks the GPS up automatically, no extra configuration.
 
-## Software setup (both boards)
+## Software setup (all boards)
 
 1. Install Python 3.9 or newer from
    [python.org](https://www.python.org/downloads/) if you don't already
@@ -295,7 +305,8 @@ above) -- it picks the GPS up automatically, no extra configuration.
    system `PATH` (test with `ffmpeg -version` in a terminal).
 
 The Python tools in `tools/` don't know or care which board they're
-talking to -- they just read lines over a serial port, and both boards'
+talking to -- they just read lines over a serial port, and the Uno and
+ESP32-S3 live
 firmware speak the identical format. Point `--port` at whichever board
 you've got plugged in.
 
@@ -303,7 +314,8 @@ you've got plugged in.
 
 - **Windows**: Device Manager -> Ports (COM & LPT) -> look for something
   like "USB-SERIAL CH340 (COM6)" (Arduino Uno) or "USB Serial Device
-  (COM6)" (ESP32-S3's native USB). That `COM6` (yours may be a different
+  (COM6)" (ESP32-S3's native USB) or "USB-Enhanced-SERIAL CH9102 (COM6)"
+  (T-CAN485). That `COM6` (yours may be a different
   number) is what you pass as `--port`.
 - **Mac**: run `ls /dev/tty.*` in a terminal -- look for something like
   `/dev/tty.usbserial-1420` or `/dev/tty.usbmodem1420`.
@@ -366,6 +378,15 @@ you've got plugged in.
 
 - Most signals (and always `steering_deg`) need the engine running, not
   just key-on. Try key-on-engine-running, not just accessory mode.
+
+### LILYGO T-CAN485
+
+- **No lights at all:** try a USB-A to USB-C cable (see Power above).
+- **Upload can't connect:** pull the SD card out while flashing.
+- **Fast-flashing red LED:** no SD card detected. Insert a FAT32 card
+  and power-cycle the board.
+- **"GPS config: no response to the speed-up command":** check the wire
+  from the GPS's RX to IO32.
 
 ### GPS module
 
