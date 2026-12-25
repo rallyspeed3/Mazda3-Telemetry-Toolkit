@@ -8,6 +8,12 @@ __pycache__/
 *.mp4
 !examples/sample_drive_log.csv
 
+# Anything else that can contain or draw your GPS route
+*.vbo
+recordings/
+renders/
+*_preview*.png
+
 # Output from discover_dids.py -- your own car's scan results, not meant
 # to be published as-is (every car's module/DID layout differs)
 discover_dids_*.log
